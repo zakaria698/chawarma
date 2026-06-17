@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHAWARMA — Rolled to Perfection.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#0d0d0d;--bg2:#11100e;--surface:rgba(255,255,255,0.04);
+--orange:#FF6B00;--gold:#FFD166;--crimson:#C0392B;--cream:#F5F0E8;
+--text:var(--cream);--muted:rgba(245,240,232,0.5);
+--font-head:'Playfair Display',serif;--font-body:'Inter',sans-serif;--font-accent:'Space Grotesk',sans-serif;
+--radius:16px;--blur:24px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--bg)}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none;line-height:1.6}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--orange);border-radius:3px}
+
+#scroll-progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--orange),var(--gold));z-index:10001;width:0%;transition:width .1s}
+
+/* CURSOR */
+#cursor{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--orange);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:width .3s,height .3s;box-shadow:0 0 20px var(--orange)}
+#cursor.hover{width:36px;height:36px;background:rgba(255,107,0,0.12);backdrop-filter:blur(4px);border:1px solid rgba(255,107,0,0.3);box-shadow:0 0 40px rgba(255,107,0,0.15)}
+#cursor-follower{position:fixed;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,107,0,0.15);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .5s,height .5s;mix-blend-mode:difference}
+#cursor-follower.hover{width:52px;height:52px;background:rgba(255,107,0,0.04)}
+
+/* PRELOADER */
+#preloader{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--bg);transition:opacity .8s,visibility .8s}
+#preloader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#preloader .pl-logo{font-family:var(--font-head);font-size:clamp(2.5rem,6vw,5rem);font-weight:900;letter-spacing:6px;overflow:hidden}
+#preloader .pl-logo span{display:inline-block;opacity:0;transform:translateY(40px);color:var(--text)}
+#preloader .pl-logo span:nth-child(8){color:var(--orange)}
+.pl-bar{width:260px;height:2px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;margin-top:30px}
+.pl-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--orange),var(--gold));border-radius:2px}
+
+/* PATTERN OVERLAY */
+#pattern-overlay{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.04}
+#pattern-overlay svg{width:100%;height:100%}
+
+/* THREE CANVAS */
+#three-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+
+/* SECTIONS */
+section{position:relative;padding:120px 40px;max-width:1200px;margin:0 auto;z-index:2}
+.section-label{font-family:var(--font-accent);font-size:.7rem;text-transform:uppercase;letter-spacing:5px;color:var(--orange);margin-bottom:16px;font-weight:600}
+.section-title{font-family:var(--font-head);font-size:clamp(2rem,4.5vw,3.2rem);font-weight:700;line-height:1.15;margin-bottom:60px}
+.section-title .highlight{color:var(--orange)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;max-width:none;padding:0 20px}
+.hero h1{font-family:var(--font-head);font-size:clamp(3.5rem,12vw,9rem);font-weight:900;letter-spacing:8px;line-height:1;margin-bottom:16px;position:relative;z-index:2;color:var(--cream)}
+.hero h1 span{color:var(--orange)}
+.hero p{font-size:clamp(1rem,2vw,1.3rem);color:var(--muted);letter-spacing:6px;text-transform:uppercase;margin-bottom:40px;position:relative;z-index:2;font-weight:300}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;position:relative;z-index:2}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:16px 40px;border-radius:50px;font-size:.9rem;font-weight:600;letter-spacing:1px;transition:all .4s cubic-bezier(0.16,1,0.3,1);position:relative;overflow:hidden;cursor:none;font-family:var(--font-body)}
+.btn-primary{background:linear-gradient(135deg,var(--orange),#e85d00);color:var(--bg);border:none;box-shadow:0 0 30px rgba(255,107,0,0.2)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 20px 50px rgba(255,107,0,0.3)}
+.btn-outline{border:1px solid rgba(255,107,0,0.3);color:var(--cream);background:transparent}
+.btn-outline:hover{border-color:var(--orange);background:rgba(255,107,0,0.08);transform:translateY(-3px)}
+.scroll-indicator{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-indicator span{font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+.scroll-indicator .mouse{width:22px;height:36px;border:2px solid rgba(255,107,0,0.2);border-radius:12px;position:relative}
+.scroll-indicator .mouse::after{content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);width:3px;height:8px;background:var(--orange);border-radius:2px;animation:fireBounce 1.5s ease-in-out infinite;box-shadow:0 0 8px var(--orange)}
+@keyframes fireBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(10px)}}
+
+/* STORY */
+.story-wrap{background:var(--bg2);max-width:none;padding:120px 40px}
+.story-wrap section{max-width:1200px;margin:0 auto;padding:0}
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.story-text p{color:var(--muted);font-size:1.05rem;margin-bottom:18px;line-height:1.8}
+.story-visual{width:100%;aspect-ratio:4/3;border-radius:var(--radius);background:linear-gradient(135deg,#1a0e06,#2a1508);border:1px solid rgba(255,107,0,0.08);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.story-visual canvas{position:absolute;inset:0;width:100%;height:100%}
+.counter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:60px 0 40px}
+.counter-item{text-align:center;padding:24px;background:rgba(255,255,255,0.02);border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+.counter-item .icon{font-size:2rem;margin-bottom:8px}
+.counter-item .num{font-family:var(--font-head);font-size:2.4rem;font-weight:700;color:var(--orange)}
+.counter-item .label{color:var(--muted);font-size:.85rem;margin-top:4px}
+.marquee-wrap{overflow:hidden;padding:16px 0;border-top:1px solid rgba(255,107,0,0.06);border-bottom:1px solid rgba(255,107,0,0.06)}
+.marquee{display:flex;gap:50px;width:max-content;animation:marquee 25s linear infinite}
+.marquee span{font-family:var(--font-accent);font-size:.9rem;letter-spacing:4px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:12px}
+.marquee span::after{content:'✦';color:var(--orange);font-size:.5rem}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* MENU */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px}
+.filter-tabs{display:flex;gap:12px;margin-bottom:40px;flex-wrap:wrap}
+.filter-tab{padding:8px 24px;border-radius:50px;border:1px solid rgba(255,255,255,0.06);font-size:.85rem;color:var(--muted);transition:all .3s;cursor:none;background:transparent;font-family:var(--font-body)}
+.filter-tab.active,.filter-tab:hover{border-color:var(--orange);color:var(--orange);background:rgba(255,107,0,0.06)}
+.menu-card{background:var(--surface);backdrop-filter:blur(var(--blur));border:1px solid rgba(255,255,255,0.05);border-radius:var(--radius);overflow:hidden;transition:all .5s cubic-bezier(0.16,1,0.3,1);transform-style:preserve-3d;perspective:800px;cursor:none}
+.menu-card:hover{transform:translateY(-8px) rotateX(2deg);border-color:rgba(255,107,0,0.15);box-shadow:0 30px 60px rgba(0,0,0,0.4)}
+.menu-card .thumb{height:180px;background:linear-gradient(135deg,#1a0e06,#2a1508);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.menu-card .thumb .food-icon{font-size:3rem;opacity:.5;transition:all .5s}
+.menu-card:hover .thumb .food-icon{transform:scale(1.15);opacity:.8}
+.menu-card .body{padding:24px}
+.menu-card .body h3{font-family:var(--font-head);font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.menu-card .body p{color:var(--muted);font-size:.85rem;line-height:1.6;margin-bottom:14px}
+.menu-card .body .row{display:flex;justify-content:space-between;align-items:center}
+.menu-card .body .price{font-family:var(--font-accent);font-size:1.3rem;font-weight:700;color:var(--orange)}
+.menu-card .body .add-btn{padding:8px 20px;border-radius:50px;border:1px solid var(--orange);color:var(--orange);font-size:.8rem;font-weight:600;background:transparent;transition:all .3s;cursor:none}
+.menu-card .body .add-btn:hover{background:var(--orange);color:var(--bg)}
+
+/* SIGNATURE */
+.sig-wrap{background:var(--bg2);max-width:none;padding:140px 40px;position:relative;overflow:hidden}
+.sig-wrap section{max-width:1200px;margin:0 auto;padding:0;text-align:center;position:relative;z-index:2}
+#sig-canvas{position:absolute;inset:0;z-index:1;pointer-events:none}
+.sig-reveal{font-family:var(--font-head);font-size:clamp(2.5rem,6vw,5.5rem);font-weight:900;line-height:1.1;color:var(--cream)}
+.sig-reveal .word{display:inline-block;opacity:0;transform:translateY(60px) rotateX(20deg);margin-right:.15em}
+.sig-badge{display:inline-block;margin-top:40px;padding:12px 32px;border:1px solid var(--orange);border-radius:50px;color:var(--orange);font-family:var(--font-accent);font-size:.8rem;letter-spacing:3px;text-transform:uppercase;opacity:0;transform:translateY(30px)}
+
+/* LOCATIONS */
+.loc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.loc-card{background:var(--surface);backdrop-filter:blur(var(--blur));border:1px solid rgba(255,255,255,0.05);border-radius:var(--radius);padding:24px;transition:all .4s;cursor:none;position:relative;overflow:hidden}
+.loc-card:hover{border-color:rgba(255,107,0,0.12);transform:translateY(-4px)}
+.loc-card .pin{position:absolute;top:24px;right:24px;width:10px;height:10px;border-radius:50%;background:var(--orange);animation:pinPulse 2s ease-in-out infinite}
+@keyframes pinPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,107,0,0.4)}50%{opacity:.7;box-shadow:0 0 0 8px rgba(255,107,0,0)}}
+.loc-card h3{font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:4px}
+.loc-card .addr{color:var(--muted);font-size:.85rem;margin-bottom:4px}
+.loc-card .hours{color:var(--muted);font-size:.8rem;margin-bottom:14px}
+.loc-card .dir-btn{padding:8px 20px;border-radius:50px;border:1px solid rgba(255,107,0,0.2);color:var(--orange);font-size:.8rem;background:transparent;transition:all .3s;cursor:none}
+.loc-card .dir-btn:hover{background:rgba(255,107,0,0.1)}
+
+/* TESTIMONIALS */
+.test-carousel{max-width:700px;margin:0 auto;position:relative}
+.test-slide{background:var(--surface);border:1px solid rgba(255,107,0,0.06);border-radius:var(--radius);padding:40px;text-align:center;display:none}
+.test-slide.active{display:block}
+.test-slide .stars{color:var(--gold);font-size:1.3rem;letter-spacing:4px;margin-bottom:16px}
+.test-slide blockquote{font-size:1.1rem;line-height:1.7;color:var(--muted);margin-bottom:20px;font-style:italic}
+.test-slide .author{display:flex;align-items:center;justify-content:center;gap:12px}
+.test-slide .author .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem}
+.test-slide .author .name{font-weight:600;font-size:.95rem}
+.test-slide .author .loc{color:var(--muted);font-size:.8rem}
+.test-dots{display:flex;justify-content:center;gap:10px;margin-top:24px}
+.test-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.06);border:none;cursor:none;transition:all .3s}
+.test-dot.active{background:var(--orange);box-shadow:0 0 12px rgba(255,107,0,0.3)}
+
+/* APP */
+.app-wrap{background:var(--bg2);max-width:none;padding:120px 40px}
+.app-wrap section{max-width:1200px;margin:0 auto;padding:0;text-align:center}
+.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;text-align:left}
+.app-text h2{font-family:var(--font-head);font-size:clamp(2rem,4vw,2.8rem);font-weight:700;margin-bottom:16px}
+.app-text p{color:var(--muted);margin-bottom:30px;font-size:1.05rem}
+.app-btns{display:flex;gap:16px;flex-wrap:wrap}
+.app-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 28px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:var(--surface);transition:all .3s;cursor:none}
+.app-btn:hover{border-color:var(--orange);transform:translateY(-2px)}
+.app-btn .store-icon{font-size:1.5rem}
+.app-btn .store-text{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.app-btn .store-name{font-weight:600;font-size:1rem}
+.app-visual{width:100%;aspect-ratio:9/16;max-width:280px;margin:0 auto;border-radius:24px;background:linear-gradient(135deg,#1a0e06,#2a1508);border:1px solid rgba(255,107,0,0.08);display:flex;align-items:center;justify-content:center;position:relative}
+.app-visual canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:24px}
+
+/* CONTACT */
+.contact-wrap{max-width:none;padding:140px 40px;position:relative;overflow:hidden}
+#contact-blob{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,0,0.06),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;filter:blur(80px);animation:blobMove 20s ease-in-out infinite}
+@keyframes blobMove{0%,100%{transform:translate(-50%,-50%) scale(1)}33%{transform:translate(-30%,-60%) scale(1.15)}66%{transform:translate(-70%,-40%) scale(0.9)}}
+.contact-wrap section{max-width:600px;margin:0 auto;position:relative;z-index:2;text-align:center}
+.contact-wrap h2{font-family:var(--font-head);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;margin-bottom:12px}
+.contact-wrap>p{color:var(--muted);margin-bottom:36px}
+.contact-form{display:flex;flex-direction:column;gap:14px;text-align:left}
+.contact-form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.contact-form input,.contact-form select,.contact-form textarea{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);padding:14px 18px;color:var(--text);font-size:.95rem;border-radius:12px;outline:none;transition:border-color .3s;font-family:inherit}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{border-color:var(--orange)}
+.contact-form textarea{resize:vertical;min-height:110px}
+.contact-form button{align-self:center;margin-top:8px}
+
+/* WHATSAPP */
+#whatsapp{position:fixed;bottom:24px;right:24px;z-index:99;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:1.6rem;box-shadow:0 4px 20px rgba(37,211,102,0.3);transition:all .3s;cursor:none;color:#fff;text-decoration:none}
+#whatsapp:hover{transform:scale(1.1);box-shadow:0 8px 30px rgba(37,211,102,0.4)}
+
+/* FOOTER */
+footer{position:relative;z-index:2;padding:60px 40px 30px;max-width:1200px;margin:0 auto;border-top:1px solid rgba(255,107,0,0.06)}
+footer .f-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
+footer .f-brand .logo{font-family:var(--font-head);font-size:1.8rem;font-weight:900;letter-spacing:3px}
+footer .f-brand .logo span{color:var(--orange)}
+footer .f-brand p{color:var(--muted);font-size:.85rem;margin-top:10px;max-width:260px}
+footer .f-col h4{font-family:var(--font-accent);font-size:.75rem;text-transform:uppercase;letter-spacing:3px;color:var(--orange);margin-bottom:16px}
+footer .f-col a{display:block;color:var(--muted);font-size:.85rem;padding:4px 0;transition:color .3s}
+footer .f-col a:hover{color:var(--text)}
+footer .f-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:30px;border-top:1px solid rgba(255,107,0,0.04);font-size:.8rem;color:var(--muted)}
+footer .f-tagline{color:var(--orange);font-family:var(--font-head);font-style:italic;font-size:.9rem}
+footer .f-social{display:flex;gap:14px}
+footer .f-social a{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;transition:all .3s;cursor:none;font-size:1rem}
+footer .f-social a:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-3px)}
+
+@media(max-width:768px){
+section{padding:80px 20px}
+.story-grid,.app-grid{grid-template-columns:1fr;gap:30px}
+.counter-grid{grid-template-columns:1fr}
+.menu-grid{grid-template-columns:1fr}
+.loc-grid{grid-template-columns:1fr}
+.contact-form .row{grid-template-columns:1fr}
+footer .f-grid{grid-template-columns:1fr 1fr;gap:24px}
+footer .f-bottom{flex-direction:column;gap:16px;text-align:center}
+#cursor,#cursor-follower{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="scroll-progress"></div>
+<div id="cursor"></div>
+<div id="cursor-follower"></div>
+<div id="pattern-overlay"><svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="geo" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M30 0L60 30L30 60L0 30Z" fill="none" stroke="rgba(255,107,0,0.12)" stroke-width="0.5"/><path d="M30 10L50 30L30 50L10 30Z" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(#geo)"/></svg></div>
+<div id="preloader"><div class="pl-logo" id="plLogo"></div><div class="pl-bar"><div class="pl-bar-fill" id="plBar"></div></div></div>
+<canvas id="three-canvas"></canvas>
+
+<nav id="navbar" style="position:fixed;top:0;left:0;right:0;z-index:90;padding:16px 40px;display:flex;justify-content:space-between;align-items:center;background:rgba(13,13,13,0.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,107,0,0.06)">
+<div class="logo" style="font-family:var(--font-head);font-size:1.4rem;font-weight:900;letter-spacing:3px">CHAWARMA<span style="color:var(--orange)">.</span></div>
+<ul style="list-style:none;display:flex;gap:24px">
+<li><a href="#story" style="color:var(--muted);font-size:.8rem;transition:color .3s;letter-spacing:1px">Story</a></li>
+<li><a href="#menu" style="color:var(--muted);font-size:.8rem;transition:color .3s;letter-spacing:1px">Menu</a></li>
+<li><a href="#locations" style="color:var(--muted);font-size:.8rem;transition:color .3s;letter-spacing:1px">Locations</a></li>
+<li><a href="#contact" style="color:var(--muted);font-size:.8rem;transition:color .3s;letter-spacing:1px">Contact</a></li>
+</ul>
+</nav>
+
+<section class="hero" id="home">
+<h1>CHAWARMA<span>.</span></h1>
+<p>Rolled to Perfection.</p>
+<div class="hero-btns">
+<a href="#contact" class="btn btn-primary">Order Now →</a>
+<a href="#menu" class="btn btn-outline">Explore Menu</a>
+</div>
+<div class="scroll-indicator"><span>Scroll</span><div class="mouse"></div></div>
+</section>
+
+<div class="story-wrap" id="story">
+<section>
+<div class="section-label">Our Story</div>
+<h2 class="section-title">Born from Fire, <span class="highlight">Perfected</span> for You</h2>
+<div class="story-grid">
+<div class="story-text">
+<p>Born from the bustling streets of the Middle East, CHAWARMA brings the soul of traditional spit-roasted shawarma to the world. Every wrap tells a story — of fire, spice, and generations of culinary mastery.</p>
+<p>We source the finest cuts of chicken, beef, and lamb, marinated for 24 hours in our signature blend of spices. Slow-roasted on a vertical spit, hand-shaved fresh, and wrapped in warm pita with our house-made garlic sauce.</p>
+<p><strong style="color:var(--orange)">No shortcuts. No compromises. Just flavor that speaks for itself.</strong></p>
+</div>
+<div class="story-visual" id="storyVis"><canvas id="storyCanvas"></canvas></div>
+</div>
+<div class="counter-grid">
+<div class="counter-item"><div class="icon">🌯</div><div class="num" data-target="50">0</div><div class="label">K+ Wraps Served</div></div>
+<div class="counter-item"><div class="icon">⭐</div><div class="num" data-target="49">0</div><div class="label">4.9 Star Rating</div></div>
+<div class="counter-item"><div class="icon">📍</div><div class="num" data-target="12">0</div><div class="label">Locations</div></div>
+</div>
+<div class="marquee-wrap"><div class="marquee">
+<span>CHICKEN</span><span>BEEF</span><span>LAMB</span><span>FALAFEL</span><span>LOADED</span><span>GARLIC SAUCE</span><span>HUMMUS</span>
+<span>CHICKEN</span><span>BEEF</span><span>LAMB</span><span>FALAFEL</span><span>LOADED</span><span>GARLIC SAUCE</span><span>HUMMUS</span>
+</div></div>
+</section>
+</div>
+
+<section id="menu">
+<div class="section-label">The Menu</div>
+<h2 class="section-title">Fire & <span class="highlight">Flavor</span></h2>
+<div class="filter-tabs">
+<button class="filter-tab active">All</button><button class="filter-tab">Chicken</button><button class="filter-tab">Beef</button><button class="filter-tab">Vegan</button><button class="filter-tab">Extras</button>
+</div>
+<div class="menu-grid" id="menuGrid">
+<div class="menu-card" data-cat="chicken"><div class="thumb"><div class="food-icon">🥙</div></div><div class="body"><h3>Classic Chicken Shawarma</h3><p>Marinated chicken, pickled turnips, garlic sauce, wrapped in warm pita</p><div class="row"><span class="price">$8.99</span><button class="add-btn">Add →</button></div></div></div>
+<div class="menu-card" data-cat="beef"><div class="thumb"><div class="food-icon">🌯</div></div><div class="body"><h3>Spicy Beef Loaded Wrap</h3><p>Spiced beef, jalapeños, crispy onions, sriracha garlic spread</p><div class="row"><span class="price">$10.49</span><button class="add-btn">Add →</button></div></div></div>
+<div class="menu-card" data-cat="vegan"><div class="thumb"><div class="food-icon">🧆</div></div><div class="body"><h3>Crispy Falafel Delight</h3><p>House-made falafel, tahini, pickled veg, fresh herbs</p><div class="row"><span class="price">$7.99</span><button class="add-btn">Add →</button></div></div></div>
+<div class="menu-card" data-cat="chicken"><div class="thumb"><div class="food-icon">🔥</div></div><div class="body"><h3>Mixed Grill Supreme</h3><p>Chicken + beef mix, double sauce, grilled veggies, loaded</p><div class="row"><span class="price">$12.99</span><button class="add-btn">Add →</button></div></div></div>
+<div class="menu-card" data-cat="chicken"><div class="thumb"><div class="food-icon">🥗</div></div><div class="body"><h3>Shawarma Bowl</h3><p>Deconstructed wrap — rice, greens, protein, sauces, pickles</p><div class="row"><span class="price">$9.99</span><button class="add-btn">Add →</button></div></div></div>
+<div class="menu-card" data-cat="extras"><div class="thumb"><div class="food-icon">🧄</div></div><div class="body"><h3>Garlic Sauce Bliss</h3><p>Extra house-made garlic sauce + pita chips. You're welcome.</p><div class="row"><span class="price">$3.49</span><button class="add-btn">Add →</button></div></div></div>
+</div>
+</section>
+
+<div class="sig-wrap">
+<canvas id="sig-canvas"></canvas>
+<section>
+<div class="sig-reveal" id="sigReveal"><span class="word">Fresh.</span> <span class="word">Fired.</span> <span class="word">Flavorful.</span></div>
+<div class="sig-badge" id="sigBadge">Prepared Fresh Daily — No Shortcuts.</div>
+</section>
+</div>
+
+<section id="locations">
+<div class="section-label">Find Us</div>
+<h2 class="section-title">Our <span class="highlight">Locations</span></h2>
+<div class="loc-grid">
+<div class="loc-card"><div class="pin"></div><h3>Downtown LA</h3><div class="addr">456 S Spring St, Los Angeles, CA</div><div class="hours">11AM – 10PM Daily</div><button class="dir-btn">Get Directions</button></div>
+<div class="loc-card"><div class="pin"></div><h3>Hollywood</h3><div class="addr">7018 Hollywood Blvd, Los Angeles, CA</div><div class="hours">11AM – 11PM Daily</div><button class="dir-btn">Get Directions</button></div>
+<div class="loc-card"><div class="pin"></div><h3>Santa Monica</h3><div class="addr">1401 3rd St Promenade, Santa Monica, CA</div><div class="hours">10AM – 10PM Daily</div><button class="dir-btn">Get Directions</button></div>
+<div class="loc-card"><div class="pin"></div><h3>San Diego</h3><div class="addr">789 5th Ave, San Diego, CA</div><div class="hours">11AM – 9PM Daily</div><button class="dir-btn">Get Directions</button></div>
+<div class="loc-card"><div class="pin"></div><h3>New York</h3><div class="addr">200 E 14th St, New York, NY</div><div class="hours">10AM – 11PM Daily</div><button class="dir-btn">Get Directions</button></div>
+<div class="loc-card"><div class="pin"></div><h3>Miami</h3><div class="addr">123 Collins Ave, Miami Beach, FL</div><div class="hours">11AM – 12AM Daily</div><button class="dir-btn">Get Directions</button></div>
+</div>
+</section>
+
+<section id="testimonials">
+<div class="section-label">Testimonials</div>
+<h2 class="section-title">What <span class="highlight">People Say</span></h2>
+<div class="test-carousel">
+<div class="test-slide active"><div class="stars">★★★★★</div><blockquote>"Best shawarma I've had outside of Lebanon! The garlic sauce is unreal."</blockquote><div class="author"><div class="avatar">A</div><div><div class="name">Ali R.</div><div class="loc">Los Angeles, CA</div></div></div></div>
+<div class="test-slide"><div class="stars">★★★★★</div><blockquote>"The garlic sauce alone is worth the trip. I come here every Friday without fail."</blockquote><div class="author"><div class="avatar">M</div><div><div class="name">Maya K.</div><div class="loc">Santa Monica, CA</div></div></div></div>
+<div class="test-slide"><div class="stars">★★★★★</div><blockquote>"Finally — a wrap that doesn't fall apart! Perfectly rolled, perfectly seasoned."</blockquote><div class="author"><div class="avatar">J</div><div><div class="name">James T.</div><div class="loc">San Diego, CA</div></div></div></div>
+<div class="test-slide"><div class="stars">★★★★★</div><blockquote>"Obsessed. The mixed grill supreme changed my life. I'm not even kidding."</blockquote><div class="author"><div class="avatar">S</div><div><div class="name">Samira H.</div><div class="loc">Hollywood, CA</div></div></div></div>
+</div>
+<div class="test-dots"><button class="test-dot active" data-i="0"></button><button class="test-dot" data-i="1"></button><button class="test-dot" data-i="2"></button><button class="test-dot" data-i="3"></button></div>
+</section>
+
+<div class="app-wrap">
+<section>
+<div class="app-grid">
+<div class="app-text">
+<h2>Join the <span class="highlight">Chawarma Club</span> 🌯</h2>
+<p>Earn points on every order — free wraps, double sauce upgrades, and exclusive merch. Download the app and start stacking flavor.</p>
+<div class="app-btns">
+<div class="app-btn"><div class="store-icon">🍎</div><div><div class="store-text">Download on</div><div class="store-name">App Store</div></div></div>
+<div class="app-btn"><div class="store-icon">▶</div><div><div class="store-text">Get it on</div><div class="store-name">Google Play</div></div></div>
+</div>
+</div>
+<div class="app-visual" id="appVis"><canvas id="appCanvas"></canvas></div>
+</div>
+</section>
+</div>
+
+<div class="contact-wrap" id="contact">
+<div id="contact-blob"></div>
+<section>
+<div class="section-label">Order Now</div>
+<h2>Can't Stop Thinking About It?</h2>
+<p>Place your order or just say hello — we're always listening.</p>
+<form class="contact-form" id="contactForm">
+<div class="row"><input type="text" placeholder="Your Name" required><input type="email" placeholder="Email Address" required></div>
+<select required><option value="" disabled selected>Your Nearest Location</option><option>Downtown LA</option><option>Hollywood</option><option>Santa Monica</option><option>San Diego</option><option>New York</option><option>Miami</option></select>
+<textarea placeholder="Your order or message..." required></textarea>
+<button type="submit" class="btn btn-primary">Send Order →</button>
+</form>
+</section>
+</div>
+
+<a href="#" id="whatsapp" aria-label="WhatsApp">💬</a>
+
+<footer>
+<div class="f-grid">
+<div class="f-brand"><div class="logo">CHAWARMA<span>.</span></div><p>Rolled to Perfection. Every. Single. Time.</p></div>
+<div class="f-col"><h4>Explore</h4><a href="#menu">Menu</a><a href="#story">About</a><a href="#locations">Locations</a></div>
+<div class="f-col"><h4>Company</h4><a href="#">Careers</a><a href="#">Press</a><a href="#contact">Contact</a></div>
+<div class="f-col"><h4>Connect</h4><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">YouTube</a></div>
+</div>
+<div class="f-bottom">
+<div class="f-tagline">Rolled to Perfection. Every. Single. Time.</div>
+<div class="f-social"><a href="#" aria-label="Instagram">◻</a><a href="#" aria-label="TikTok">♪</a><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="YouTube">▶</a></div>
+</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+// === SCROLL PROGRESS ===
+window.addEventListener('scroll',()=>{
+const h=document.documentElement;
+document.getElementById('scroll-progress').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+});
+
+// === PRELOADER ===
+(function(){
+const name='CHAWARMA';
+const container=document.getElementById('plLogo');
+[...name].forEach((l,i)=>{
+const s=document.createElement('span');s.textContent=l;container.appendChild(s);
+gsap.to(s,{y:0,opacity:1,duration:.6,delay:i*0.12+0.2,ease:'power3.out'});
+});
+let p=0;const bar=document.getElementById('plBar');
+const int=setInterval(()=>{p+=Math.random()*12+4;if(p>=100){p=100;clearInterval(int)}bar.style.width=p+'%';if(p>=100)setTimeout(()=>document.getElementById('preloader').classList.add('hidden'),500)},180);
+})();
+
+// === CURSOR ===
+(function(){
+const c=document.getElementById('cursor'),f=document.getElementById('cursor-follower');
+let mx=0,my=0,fx=0,fy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+function t(){fx+=(mx-fx)*0.12;fy+=(my-fy)*0.12;c.style.left=mx+'px';c.style.top=my+'px';f.style.left=fx+'px';f.style.top=fy+'px';requestAnimationFrame(t)}
+t();
+document.querySelectorAll('a,.btn,.menu-card,.filter-tab,.loc-card,.test-dot,.app-btn').forEach(el=>{
+el.addEventListener('mouseenter',()=>{c.classList.add('hover');f.classList.add('hover')});
+el.addEventListener('mouseleave',()=>{c.classList.remove('hover');f.classList.remove('hover')});
+});
+})();
+
+// === THREE.JS HERO SCENE ===
+function initHeroThree(){
+const canvas=document.getElementById('three-canvas');
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,1000);
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+// cylinder (shawarma spit)
+const cylGeo=new THREE.CylinderGeometry(0.6,0.8,2.8,24);
+const cylMat=new THREE.MeshPhysicalMaterial({color:0x8B5A2B,roughness:0.7,metalness:0.2,transparent:true,opacity:0.3});
+const cyl=new THREE.Mesh(cylGeo,cylMat);cyl.position.y=-0.5;scene.add(cyl);
+
+// meat layers
+for(let i=0;i<18;i++){
+const layer=new THREE.Mesh(new THREE.TorusGeometry(0.65+Math.random()*0.15,0.06,8,16),new THREE.MeshPhysicalMaterial({color:new THREE.Color().setHSL(0.07+Math.random()*0.04,0.8,0.25+Math.random()*0.15),roughness:0.9,metalness:0}));
+layer.position.y=-0.5+i*0.16;layer.rotation.x=Math.PI/2;layer.rotation.z=Math.random()*Math.PI;scene.add(layer);
+}
+
+// golden glow top
+const glow=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,12),new THREE.MeshBasicMaterial({color:0xFFD166,transparent:true,opacity:0.6}));
+glow.position.y=2.2;scene.add(glow);
+const glow2=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,12),new THREE.MeshBasicMaterial({color:0xFF6B00,transparent:true,opacity:0.15}));
+glow2.position.y=2.2;scene.add(glow2);
+
+// fire particles
+const fpc=600;const fp=new Float32Array(fpc*3);const fs=new Float32Array(fpc);const fc=new Float32Array(fpc*3);
+for(let i=0;i<fpc;i++){
+const theta=Math.random()*Math.PI*2;const r=0.3+Math.random()*0.8;
+fp[i*3]=Math.cos(theta)*r;fp[i*3+1]=Math.random()*2.8-0.5;fp[i*3+2]=Math.sin(theta)*r;
+fs[i]=0.02+Math.random()*0.03;
+const c=new THREE.Color().setHSL(0.07+Math.random()*0.06,1,0.4+Math.random()*0.4);
+fc[i*3]=c.r;fc[i*3+1]=c.g;fc[i*3+2]=c.b;
+}
+const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(fp,3));fg.setAttribute('size',new THREE.BufferAttribute(fs,1));fg.setAttribute('color',new THREE.BufferAttribute(fc,3));
+const fm=new THREE.PointsMaterial({size:0.08,transparent:true,opacity:0.5,vertexColors:true,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+const fireP=new THREE.Points(fg,fm);scene.add(fireP);
+
+// spice particles
+const spc=400;const spp=new Float32Array(spc*3);const sps=new Float32Array(spc);
+for(let i=0;i<spc;i++){spp[i*3]=(Math.random()-0.5)*12;spp[i*3+1]=(Math.random()-0.5)*8;spp[i*3+2]=(Math.random()-0.5)*8-3;sps[i]=0.01+Math.random()*0.02;}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(spp,3));sg.setAttribute('size',new THREE.BufferAttribute(sps,1));
+const sm=new THREE.PointsMaterial({size:0.025,transparent:true,opacity:0.3,color:0xFFD166,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+const spiceP=new THREE.Points(sg,sm);scene.add(spiceP);
+
+// light rays
+const rayGroup=new THREE.Group();
+for(let i=0;i<6;i++){
+const ray=new THREE.Mesh(new THREE.PlaneGeometry(0.08,4),new THREE.MeshBasicMaterial({color:0xFF6B00,transparent:true,opacity:0.04+Math.random()*0.03,side:THREE.DoubleSide}));
+ray.position.y=1;ray.position.x=Math.cos(i)*1.2;ray.position.z=Math.sin(i)*1.2;
+ray.rotation.z=Math.PI/2+Math.random()*0.3;ray.rotation.y=-i;rayGroup.add(ray);
+}
+scene.add(rayGroup);
+camera.position.z=5;camera.position.y=0.5;
+
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-0.5)*2;my=(e.clientY/innerHeight-0.5)*2});
+let t=0;
+function anim(){requestAnimationFrame(anim);
+t+=0.005;
+scene.rotation.y+=0.002;scene.rotation.x=Math.sin(t)*0.03;
+scene.position.x+=(mx*0.2-scene.position.x)*0.02;scene.position.y+=(-my*0.2-scene.position.y)*0.02;
+fireP.rotation.y+=0.005;spiceP.rotation.y+=0.001;rayGroup.rotation.y+=0.003;
+const pos=fireP.geometry.attributes.position.array;
+for(let i=0;i<fpc;i++){pos[i*3+1]+=0.008;if(pos[i*3+1]>2.5){pos[i*3+1]=-0.3;const th=Math.random()*Math.PI*2;const r=0.3+Math.random()*0.8;pos[i*3]=Math.cos(th)*r;pos[i*3+2]=Math.sin(th)*r;}}
+fireP.geometry.attributes.position.needsUpdate=true;
+renderer.render(scene,camera);
+}
+anim();
+window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight)});
+}
+setTimeout(initHeroThree,700);
+
+// === STORY THREE SCENE ===
+function initStoryThree(){
+const canvas=document.getElementById('storyCanvas'),p=canvas.parentElement;
+if(!canvas||!p)return;
+const w=p.offsetWidth,h=p.offsetHeight;
+canvas.width=w;canvas.height=h;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,w/h,0.1,100);
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true});
+renderer.setSize(w,h);renderer.setPixelRatio(1);
+const group=new THREE.Group();scene.add(group);
+for(let i=0;i<10;i++){
+const s=new THREE.Mesh(new THREE.SphereGeometry(0.15+Math.random()*0.1,8,8),new THREE.MeshPhysicalMaterial({color:new THREE.Color().setHSL(0.07+Math.random()*0.04,0.7,0.3+Math.random()*0.2),roughness:0.8,metalness:0.1}));
+s.position.set((Math.random()-0.5)*6,(Math.random()-0.5)*3,(Math.random()-0.5)*3-2);
+group.add(s);
+}
+for(let i=0;i<4;i++){
+const t=new THREE.Mesh(new THREE.TorusGeometry(0.2+Math.random()*0.15,0.04,8,12),new THREE.MeshPhysicalMaterial({color:0xFFD166,transparent:true,opacity:0.3,roughness:0.6,metalness:0.1}));
+t.position.set((Math.random()-0.5)*5,(Math.random()-0.5)*2.5,(Math.random()-0.5)*3-1);
+t.rotation.x=Math.random()*Math.PI;t.rotation.y=Math.random()*Math.PI;
+group.add(t);
+}
+camera.position.z=4;
+(function anim(){requestAnimationFrame(anim);group.rotation.y+=0.005;group.rotation.x+=0.002;renderer.render(scene,camera)})();
+window.addEventListener('resize',()=>{const r=canvas.parentElement;if(!r)return;const rw=r.offsetWidth,rh=r.offsetHeight;camera.aspect=rw/rh;camera.updateProjectionMatrix();renderer.setSize(rw,rh)});
+}
+setTimeout(initStoryThree,800);
+
+// === SIGNATURE FIRE PARTICLES ===
+function initSigFire(){
+const canvas=document.getElementById('sig-canvas'),p=canvas.parentElement;
+if(!canvas||!p)return;
+const w=p.offsetWidth,h=p.offsetHeight;
+canvas.width=w;canvas.height=h;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(75,w/h,0.1,500);
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true});
+renderer.setSize(w,h);renderer.setPixelRatio(1);
+const pc=300;const pos=new Float32Array(pc*3);
+for(let i=0;i<pc;i++){pos[i*3]=(Math.random()-0.5)*w*0.02;pos[i*3+1]=(Math.random()-0.5)*h*0.02;pos[i*3+2]=-Math.random()*10;}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const m=new THREE.PointsMaterial({size:0.08,transparent:true,opacity:0.25,color:0xFF6B00,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+const pSys=new THREE.Points(g,m);scene.add(pSys);
+camera.position.z=8;
+(function anim(){requestAnimationFrame(anim);const a=pSys.geometry.attributes.position.array;for(let i=0;i<pc;i++){a[i*3+1]+=0.01;if(a[i*3+1]>h*0.01){a[i*3+1]=-h*0.01;a[i*3]=(Math.random()-0.5)*w*0.02;a[i*3+2]=(Math.random()-0.5)*5;}}pSys.geometry.attributes.position.needsUpdate=true;renderer.render(scene,camera)})();
+}
+setTimeout(initSigFire,900);
+
+// === APP PHONE ROTATION ===
+function initAppThree(){
+const canvas=document.getElementById('appCanvas'),p=canvas.parentElement;
+if(!canvas||!p)return;
+const w=p.offsetWidth,h=p.offsetHeight;
+canvas.width=w;canvas.height=h;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,w/h,0.1,100);
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true});
+renderer.setSize(w,h);renderer.setPixelRatio(1);
+const group=new THREE.Group();scene.add(group);
+const box=new THREE.Mesh(new THREE.BoxGeometry(0.8,1.6,0.08),new THREE.MeshPhysicalMaterial({color:0x1a0e06,roughness:0.6,metalness:0.3,transparent:true,opacity:0.8}));
+group.add(box);
+const screen=new THREE.Mesh(new THREE.BoxGeometry(0.7,1.4,0.01),new THREE.MeshBasicMaterial({color:0xFF6B00,transparent:true,opacity:0.2}));
+screen.position.z=0.05;group.add(screen);
+group.rotation.x=0.2;group.rotation.y=-0.3;
+camera.position.z=2.5;
+(function anim(){requestAnimationFrame(anim);group.rotation.y+=0.003;group.rotation.x=0.2+Math.sin(Date.now()*0.0005)*0.05;renderer.render(scene,camera)})();
+window.addEventListener('resize',()=>{const r=canvas.parentElement;if(!r)return;camera.aspect=r.offsetWidth/r.offsetHeight;camera.updateProjectionMatrix();renderer.setSize(r.offsetWidth,r.offsetHeight)});
+}
+setTimeout(initAppThree,900);
+
+// === GSAP ===
+(function(){
+gsap.registerPlugin(ScrollTrigger);
+// Counters
+document.querySelectorAll('.num').forEach(el=>{
+const t=parseInt(el.dataset.target);
+gsap.fromTo(el,{textContent:0},{textContent:t,duration:2.5,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 85%'},snap:{textContent:1}});
+});
+// Menu cards stagger
+gsap.from('.menu-card',{y:50,opacity:0,duration:.7,stagger:.1,ease:'power3.out',scrollTrigger:{trigger:'#menu',start:'top 75%'}});
+// Signature reveal
+const words=document.querySelectorAll('.sig-reveal .word');
+gsap.fromTo(words,{y:60,opacity:0,rotateX:20},{y:0,opacity:1,rotateX:0,duration:1,stagger:.2,ease:'power3.out',scrollTrigger:{trigger:'#sigReveal',start:'top 75%'}});
+gsap.fromTo('#sigBadge',{y:30,opacity:0},{y:0,opacity:1,duration:.8,delay:.6,ease:'power3.out',scrollTrigger:{trigger:'#sigReveal',start:'top 75%'}});
+// Location cards stagger
+gsap.from('.loc-card',{y:30,opacity:0,duration:.6,stagger:.08,ease:'power3.out',scrollTrigger:{trigger:'#locations',start:'top 75%'}});
+// Story visual
+gsap.from('.story-visual',{x:60,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:'.story-grid',start:'top 75%'}});
+gsap.from('.story-text p',{y:30,opacity:0,duration:.7,stagger:.15,ease:'power3.out',scrollTrigger:{trigger:'.story-grid',start:'top 75%'}});
+gsap.from('.counter-item',{y:30,opacity:0,duration:.6,stagger:.1,ease:'power3.out',scrollTrigger:{trigger:'.counter-grid',start:'top 85%'}});
+// Contact form
+gsap.from('.contact-form',{y:40,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:'#contact',start:'top 80%'}});
+// App section
+gsap.from('.app-text',{x:-40,opacity:0,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.app-grid',start:'top 75%'}});
+gsap.from('.app-visual',{x:40,opacity:0,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.app-grid',start:'top 75%'}});
+})();
+
+// === TESTIMONIALS ===
+(function(){
+const slides=document.querySelectorAll('.test-slide'),dots=document.querySelectorAll('.test-dot');let c=0;
+function show(i){slides.forEach(s=>s.classList.remove('active'));dots.forEach(d=>d.classList.remove('active'));slides[i].classList.add('active');dots[i].classList.add('active');c=i}
+dots.forEach(d=>d.addEventListener('click',()=>show(parseInt(d.dataset.i))));
+setInterval(()=>show((c+1)%slides.length),5000);
+})();
+
+// === FILTER TABS ===
+document.querySelectorAll('.filter-tab').forEach(t=>{
+t.addEventListener('click',()=>{
+document.querySelectorAll('.filter-tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');
+const cat=t.textContent.toLowerCase();
+document.querySelectorAll('.menu-card').forEach(c=>{
+if(cat==='all'){c.style.display='';c.style.opacity=1;gsap.from(c,{opacity:0,y:20,duration:.4})}
+else{c.style.display=c.dataset.cat===cat?'':'none';if(c.dataset.cat===cat)gsap.from(c,{opacity:0,y:20,duration:.4})}
+});
+});
+});
+
+// === NAV SMOOTH SCROLL ===
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'})})});
+
+// === NAV HOVER ===
+document.querySelectorAll('nav a').forEach(a=>{a.addEventListener('mouseenter',()=>a.style.color='#F5F0E8');a.addEventListener('mouseleave',()=>a.style.color='')});
+
+// === CONTACT FORM ===
+document.getElementById('contactForm').addEventListener('submit',function(e){
+e.preventDefault();const btn=this.querySelector('button');
+btn.textContent='Order Received! ✓';btn.style.background='#25D366';btn.style.color='#0d0d0d';
+setTimeout(()=>{btn.textContent='Send Order →';btn.style.background='';btn.style.color='';this.reset()},3000);
+});
+</script>
+</body>
+</html>
